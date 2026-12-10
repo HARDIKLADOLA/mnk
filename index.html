@@ -2014,6 +2014,25 @@ class="group flex min-h-[52px] items-center justify-end gap-2.5 rounded-2xl bord
 </div>
 </div>
 
+<!-- Ceremony-only passcode gate -->
+<div id="passcodeModal" class="cinema-backdrop fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="passcodeTitle" aria-describedby="passcodeDescription" aria-hidden="true">
+  <div id="passcodePanel" class="cinema-panel relative w-full max-w-[390px] rounded-[26px] border border-white/15 bg-[#15121B]/95 p-6 sm:p-8 text-center text-[#F7F2EE] shadow-2xl">
+    <button id="passcodeCloseBtn" type="button" class="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/75" aria-label="Close passcode prompt">✕</button>
+    <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#E3BC8B]/30 text-[#E3BC8B]" aria-hidden="true">🔒</div>
+    <p class="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#E3BC8B]">Family Access</p>
+    <h3 id="passcodeTitle" class="mt-1.5 font-serif text-[28px] font-medium text-white">Private Ceremony Film</h3>
+    <p id="passcodeDescription" class="mt-2 text-xs leading-relaxed text-white/70">Enter the ceremony passcode to watch this chapter.</p>
+    <form id="passcodeForm" class="mt-6 grid gap-3" novalidate>
+      <div class="relative">
+        <input id="passcodeInput" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter passcode" aria-label="Ceremony passcode" class="w-full min-h-[48px] rounded-2xl border border-white/15 bg-white/[0.07] px-12 py-3 text-center text-base tracking-[0.28em] text-white outline-none focus:border-[#E3BC8B]/60" />
+        <button id="passcodeEyeBtn" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-full px-2 py-2 text-white/70" aria-label="Show passcode">◉</button>
+      </div>
+      <p id="passcodeError" role="alert" aria-live="polite" class="min-h-[18px] text-xs text-[#FF8A9E]"></p>
+      <button id="passcodeSubmitBtn" type="submit" class="min-h-[48px] rounded-2xl text-sm font-semibold text-[#121017]" style="background:linear-gradient(135deg,#F3D5A5,#E8A6B2)">Unlock Ceremony</button>
+    </form>
+  </div>
+</div>
+
 <!-- =========================================================================
 iOS-STYLE TOAST MESSAGE BOX (No alert() used anywhere)
 ========================================================================= -->
@@ -2058,6 +2077,7 @@ weddingDate: "21 NOV 2024",
 engagementTimerDate: "2024-05-19",
 weddingTimerDate: "2024-11-21"
 },
+CEREMONY_PASSWORD: "21112024",
 
 SECTIONS: [
 {
@@ -2422,6 +2442,9 @@ sectionLabel: sectionMap.get(item.section)?.label || "Wedding Film"
 
 let activeFilter = "all";
 let currentModalIndex = -1;
+let ceremonyUnlocked = false;
+let pendingCeremonyIndex = -1;
+let passcodeReturnFocus = null;
 // Photo Lightbox State
 let lightboxAlbum = "public"; // public or prewedding
 let lightboxIndex = -1;
@@ -2952,7 +2975,7 @@ style="animation-delay: ${Math.min(idx * 55, 280)}ms;"
 data-open-index="${video.globalIndex}"
 role="button"
 tabindex="0"
-aria-label="Play video: ${escapeHtml(video.title)}"
+aria-label="${isLocked ? "Unlock ceremony video: " : "Play video: "}${escapeHtml(video.title)}"
 >
 <div class="relative aspect-video w-full overflow-hidden bg-black/15">
 <img
@@ -3350,6 +3373,55 @@ const modalCaption = document.getElementById("modalCaption");
 const modalYoutubeLink = document.getElementById("modalYoutubeLink");
 const modalPrevTitle = document.getElementById("modalPrevTitle");
 const modalNextTitle = document.getElementById("modalNextTitle");
+
+/* Ceremony passcode — protects ceremony films only; photo gallery remains public. */
+const passcodeModal = document.getElementById("passcodeModal");
+const passcodePanel = document.getElementById("passcodePanel");
+const passcodeForm = document.getElementById("passcodeForm");
+const passcodeInput = document.getElementById("passcodeInput");
+const passcodeError = document.getElementById("passcodeError");
+const passcodeEyeBtn = document.getElementById("passcodeEyeBtn");
+function openPasscodeModal(index) {
+  pendingCeremonyIndex = index;
+  passcodeReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  passcodeInput.value = ""; passcodeError.textContent = "";
+  passcodeInput.type = "password";
+  passcodeEyeBtn.setAttribute("aria-label", "Show passcode");
+  passcodeModal.classList.add("open"); passcodeModal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  requestAnimationFrame(() => passcodeInput.focus({preventScroll:true}));
+}
+function closePasscodeModal() {
+  passcodeModal.classList.remove("open"); passcodeModal.setAttribute("aria-hidden", "true");
+  pendingCeremonyIndex = -1;
+  if (!cinemaModal.classList.contains("open")) document.body.style.overflow = "";
+  const target = passcodeReturnFocus; passcodeReturnFocus = null;
+  if (target?.isConnected) requestAnimationFrame(() => target.focus({preventScroll:true}));
+}
+passcodeForm.addEventListener("submit", event => {
+  event.preventDefault();
+  const entered = String(passcodeInput.value || "").replace(/[\\s/.-]/g, "");
+  if (entered === CONFIG.CEREMONY_PASSWORD) {
+    const targetIndex = pendingCeremonyIndex;
+    ceremonyUnlocked = true;
+    closePasscodeModal();
+    renderSections();
+    showToast("Ceremony chapters unlocked ✨");
+    if (targetIndex >= 0) openCinemaModal(targetIndex);
+  } else {
+    passcodeError.textContent = "Incorrect passcode. Please try again.";
+    passcodePanel.classList.remove("passcode-shake"); void passcodePanel.offsetWidth;
+    passcodePanel.classList.add("passcode-shake"); passcodeInput.focus(); passcodeInput.select();
+  }
+});
+passcodeInput.addEventListener("input", () => { passcodeError.textContent = ""; });
+passcodeEyeBtn.addEventListener("click", () => {
+  const show = passcodeInput.type === "password";
+  passcodeInput.type = show ? "text" : "password";
+  passcodeEyeBtn.setAttribute("aria-label", show ? "Hide passcode" : "Show passcode");
+});
+document.getElementById("passcodeCloseBtn").addEventListener("click", closePasscodeModal);
+passcodeModal.addEventListener("click", event => { if (event.target === passcodeModal) closePasscodeModal(); });
 
 /* =========================================================================
 APPLE PHOTOS-STYLE FULLSCREEN PHOTO LIGHTBOX
