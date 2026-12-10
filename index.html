@@ -765,13 +765,8 @@ main, section, article, nav, header, footer,
   .prewedding-slide { flex: 0 0 100%; min-width: 100%; max-width: 100%; }
 
   /* Avoid clipped controls and oversized modal panels */
-  #photoLightboxModal, #cinemaModal, #photoLightboxModal .cinema-panel,
-  #cinemaModal .cinema-panel,
-  #cinemaModal iframe {
-    width: 100%;
-    max-width: 100%;
-    aspect-ratio: 16 / 9;
-  }
+  #photoLightboxModal .cinema-panel, #cinemaModal .cinema-panel { width: 100%; max-width: 100%; }
+  #cinemaModal iframe { width: 100%; aspect-ratio: 16 / 9; }
   #photoLightboxModal img {
     max-width: 100%;
     height: auto;
@@ -1258,7 +1253,7 @@ img,video,iframe{max-width:100%}
 .group:hover .scale-105{transform:scale(1.05)}
 .duration-200{transition-duration:200ms}
 .scale-\[1\.03\]:hover{transform:scale(1.03)}
-.scale-95:active{transform:scale(95)}
+.scale-95:active{transform:scale(.95)}
 .tabular-nums{font-variant-numeric:tabular-nums}
 .max-w-5xl{max-width:64rem}
 .max-w-2xl{max-width:42rem}
@@ -2953,7 +2948,7 @@ style="animation-delay: ${Math.min(idx * 55, 280)}ms;"
 data-open-index="${video.globalIndex}"
 role="button"
 tabindex="0"
-aria-label="Play video:${escapeHtml(video.title)}"
+aria-label="Play video: ${escapeHtml(video.title)}"
 >
 <div class="relative aspect-video w-full overflow-hidden bg-black/15">
 <img
@@ -3088,7 +3083,8 @@ function initPreWeddingAutoSlider() {
   };
   const start = () => {
     clearInterval(preWeddingSliderTimer);
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reducedMotion && !root.matches(":hover") && !root.contains(document.activeElement)) {
       preWeddingSliderTimer = setInterval(() => show(active + 1), 4200);
     }
   };
@@ -3413,6 +3409,7 @@ photoLightboxModal.setAttribute("aria-hidden", "true");
 if (!cinemaModal.classList.contains("open")) document.body.style.overflow = "";
 const target = photoReturnFocus; photoReturnFocus = null;
 if (target?.isConnected) requestAnimationFrame(() => target.focus({ preventScroll: true }));
+else if (currentModalIndex >= 0) requestAnimationFrame(() => document.querySelector(`[data-open-index="${currentModalIndex}"]`)?.focus({ preventScroll: true }));
 }
 
 function stepPhotoLightbox(delta) {
@@ -3576,7 +3573,7 @@ if (e.target.closest?.('[role="tab"][data-filter-id]') && ["ArrowLeft","ArrowRig
 const tabs = Array.from(document.querySelectorAll('[role="tab"][data-filter-id]'));
 const current = tabs.indexOf(e.target.closest('[role="tab"][data-filter-id]'));
 const next = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (current + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
-e.preventDefault(); tabs[next]?.focus(); tabs[next]?.click(); return;
+e.preventDefault(); tabs[next]?.click(); document.querySelector('[role="tab"][aria-selected="true"]')?.focus(); return;
 }
 if ((e.key === "Enter" || e.key === " ") && document.activeElement?.hasAttribute("data-open-index")) {
 e.preventDefault();
