@@ -3214,6 +3214,10 @@ function renderSections() {
 const container = document.getElementById("sectionsContainer");
 if (!container) return;
 
+// Stop the previous slideshow before replacing or hiding its DOM.
+clearInterval(preWeddingSliderTimer);
+preWeddingSliderTimer = null;
+
 if (activeFilter === "engagement-gallery" || activeFilter === "invitation-card") {
 container.innerHTML = "";
 container.classList.add("hidden");
@@ -4045,7 +4049,7 @@ applyTheme(!isCurrentlyDark);
 const navGalleryLink = document.getElementById("navGalleryLink");
 if (navGalleryLink) {
 navGalleryLink.addEventListener("click", () => {
-if (activeFilter !== "all" && activeFilter !== "engagement-gallery") {
+if (activeFilter !== "engagement-gallery") {
 activeFilter = "engagement-gallery";
 renderFilterPills();
 renderSections();
