@@ -948,6 +948,125 @@ button, a { max-width: 100%; }
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
+
+/* Passcode modal: standalone layout and styling safeguards (independent of Tailwind). */
+#passcodeModal {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: rgba(6, 5, 10, .92);
+}
+#passcodeModal:not(.open) { pointer-events: none; }
+#passcodeModal.open { pointer-events: auto; }
+#passcodeModal #passcodePanel {
+  position: relative;
+  flex: 0 0 auto;
+  width: min(100%, 390px);
+  min-width: 0;
+  max-width: 390px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 26px;
+  padding: clamp(20px, 5vw, 32px);
+  color: #F7F2EE;
+  text-align: center;
+  background: rgba(21,18,27,.98);
+  box-shadow: 0 24px 80px rgba(0,0,0,.48);
+  -webkit-overflow-scrolling: touch;
+}
+#passcodeModal #passcodeTitle { overflow-wrap: anywhere; }
+#passcodeModal #passcodeForm { display: grid; gap: 12px; margin-top: 24px; }
+#passcodeModal #passcodeForm > div { position: relative; min-width: 0; }
+#passcodeModal #passcodeInput {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 16px;
+  padding: 12px 48px 12px 16px;
+  color: #fff;
+  background: rgba(255,255,255,.08);
+  text-align: center;
+  font: inherit;
+  font-size: 16px;
+  letter-spacing: .18em;
+  outline: none;
+}
+#passcodeModal #passcodeInput:focus {
+  border-color: rgba(227,188,139,.8);
+  background: rgba(255,255,255,.12);
+  box-shadow: 0 0 0 3px rgba(227,188,139,.12);
+}
+#passcodeModal #passcodeEyeBtn {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 999px;
+  color: rgba(255,255,255,.72);
+  background: transparent;
+  cursor: pointer;
+}
+#passcodeModal #passcodeError {
+  min-height: 18px;
+  margin: 0;
+  color: #FF8A9E;
+  font-size: 12px;
+  line-height: 1.4;
+}
+#passcodeModal #passcodeSubmitBtn {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 16px;
+  padding: 12px 16px;
+  color: #121017;
+  background: linear-gradient(135deg, #F3D5A5, #E8A6B2);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#passcodeModal #passcodeCloseBtn { z-index: 1; cursor: pointer; }
+#passcodeModal button:focus-visible {
+  outline: 2px solid #E3BC8B;
+  outline-offset: 3px;
+}
+@media (max-height: 520px) {
+  #passcodeModal { align-items: flex-start; }
+  #passcodeModal #passcodePanel { margin-top: auto; margin-bottom: auto; }
+}
+@media (max-width: 420px) {
+  #passcodeModal { padding-left: 10px; padding-right: 10px; }
+  #passcodeModal #passcodePanel { border-radius: 22px; }
+}
+
 </style>
 </head>
 
@@ -3248,6 +3367,7 @@ passcodeModal.setAttribute("aria-hidden", "false");
 document.body.style.overflow = "hidden";
 
 setTimeout(() => {
+if (!passcodeModal.classList.contains("open")) return;
 try {
 passcodeInput.focus({ preventScroll: true });
 } catch (err) {
@@ -3523,11 +3643,6 @@ document.getElementById("passcodeCloseBtn").addEventListener("click", closePassc
 passcodeForm.addEventListener("submit", handlePasscodeSubmit);
 passcodeInput.addEventListener("input", () => {
 if (passcodeError.textContent) passcodeError.textContent = "";
-});
-passcodeInput.addEventListener("keydown", e => {
-if (e.key === "Enter" || e.keyCode === 13) {
-handlePasscodeSubmit(e);
-}
 });
 passcodeEyeBtn.addEventListener("click", () => {
 const isPassword = passcodeInput.type === "password";
