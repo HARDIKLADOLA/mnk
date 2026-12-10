@@ -1519,6 +1519,74 @@ html.dark .cinema-panel{background-color:rgba(18,16,23,.96)}
   #passcodePanel.passcode-shake { animation:none !important; }
 }
 
+/* Apple-inspired light glass treatment for the ceremony/video player */
+#cinemaModal {
+  background: rgba(38, 31, 39, .30) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+}
+#cinemaModal .cinema-panel {
+  background: linear-gradient(145deg, rgba(255,253,249,.94), rgba(246,239,231,.86)) !important;
+  color: #302a31 !important;
+  border: 1px solid rgba(255,255,255,.82) !important;
+  box-shadow: 0 28px 90px rgba(35,25,30,.24), inset 0 1px 0 rgba(255,255,255,.9) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(165%);
+  backdrop-filter: blur(34px) saturate(165%);
+}
+#cinemaModal .cinema-panel > div:first-child {
+  border-color: rgba(91,72,76,.12) !important;
+}
+#cinemaModal .cinema-panel .text-white,
+#cinemaModal .cinema-panel .text-white\/90,
+#cinemaModal .cinema-panel .text-white\/85,
+#cinemaModal .cinema-panel .text-white\/80 {
+  color: #332c33 !important;
+}
+#cinemaModal .cinema-panel .text-white\/75,
+#cinemaModal .cinema-panel .text-white\/70,
+#cinemaModal .cinema-panel .text-white\/55,
+#cinemaModal .cinema-panel .text-white\/50 {
+  color: #74666b !important;
+}
+#cinemaModal .cinema-panel .border-white\/10,
+#cinemaModal .cinema-panel .border-white\/15 {
+  border-color: rgba(91,72,76,.14) !important;
+}
+#cinemaModal .cinema-panel .bg-white\/\[0\.05\],
+#cinemaModal .cinema-panel .bg-white\/10 {
+  background: rgba(255,255,255,.48) !important;
+}
+#cinemaModal .cinema-panel .bg-white\/10:hover,
+#cinemaModal .cinema-panel button:hover {
+  background: rgba(255,255,255,.72) !important;
+}
+#cinemaModal .cinema-panel .text-\[\#E3BC8B\] {
+  color: #9a704e !important;
+}
+#cinemaModal .cinema-panel .text-\[\#E89AA8\] {
+  color: #a65e70 !important;
+}
+#cinemaModal .cinema-panel #modalCloseBtn {
+  background: rgba(255,255,255,.58) !important;
+  border: 1px solid rgba(91,72,76,.12);
+}
+#cinemaModal .cinema-panel #modalLoveBtn {
+  color: #493b42 !important;
+  background: rgba(255,255,255,.58) !important;
+  border-color: rgba(91,72,76,.16) !important;
+}
+#cinemaModal .cinema-panel #modalYoutubeLink {
+  background: #393039 !important;
+  color: #fffaf5 !important;
+}
+#cinemaModal .cinema-panel .aspect-video {
+  background: #17151a;
+}
+@media (prefers-reduced-transparency: reduce) {
+  #cinemaModal { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #cinemaModal .cinema-panel { -webkit-backdrop-filter: none; backdrop-filter: none; background: #f8f3ed !important; }
+}
+
 </style>
 </head>
 
@@ -2121,74 +2189,6 @@ class="group flex min-h-[52px] items-center justify-end gap-2.5 rounded-2xl bord
 </div>
 </div>
 
-
-/* Apple-inspired light glass treatment for the ceremony/video player */
-#cinemaModal {
-  background: rgba(38, 31, 39, .30) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
-  backdrop-filter: blur(18px) saturate(145%);
-}
-#cinemaModal .cinema-panel {
-  background: linear-gradient(145deg, rgba(255,253,249,.94), rgba(246,239,231,.86)) !important;
-  color: #302a31 !important;
-  border: 1px solid rgba(255,255,255,.82) !important;
-  box-shadow: 0 28px 90px rgba(35,25,30,.24), inset 0 1px 0 rgba(255,255,255,.9) !important;
-  -webkit-backdrop-filter: blur(34px) saturate(165%);
-  backdrop-filter: blur(34px) saturate(165%);
-}
-#cinemaModal .cinema-panel > div:first-child {
-  border-color: rgba(91,72,76,.12) !important;
-}
-#cinemaModal .cinema-panel .text-white,
-#cinemaModal .cinema-panel .text-white\/90,
-#cinemaModal .cinema-panel .text-white\/85,
-#cinemaModal .cinema-panel .text-white\/80 {
-  color: #332c33 !important;
-}
-#cinemaModal .cinema-panel .text-white\/75,
-#cinemaModal .cinema-panel .text-white\/70,
-#cinemaModal .cinema-panel .text-white\/55,
-#cinemaModal .cinema-panel .text-white\/50 {
-  color: #74666b !important;
-}
-#cinemaModal .cinema-panel .border-white\/10,
-#cinemaModal .cinema-panel .border-white\/15 {
-  border-color: rgba(91,72,76,.14) !important;
-}
-#cinemaModal .cinema-panel .bg-white\/\[0\.05\],
-#cinemaModal .cinema-panel .bg-white\/10 {
-  background: rgba(255,255,255,.48) !important;
-}
-#cinemaModal .cinema-panel .bg-white\/10:hover,
-#cinemaModal .cinema-panel button:hover {
-  background: rgba(255,255,255,.72) !important;
-}
-#cinemaModal .cinema-panel .text-\[\#E3BC8B\] {
-  color: #9a704e !important;
-}
-#cinemaModal .cinema-panel .text-\[\#E89AA8\] {
-  color: #a65e70 !important;
-}
-#cinemaModal .cinema-panel #modalCloseBtn {
-  background: rgba(255,255,255,.58) !important;
-  border: 1px solid rgba(91,72,76,.12);
-}
-#cinemaModal .cinema-panel #modalLoveBtn {
-  color: #493b42 !important;
-  background: rgba(255,255,255,.58) !important;
-  border-color: rgba(91,72,76,.16) !important;
-}
-#cinemaModal .cinema-panel #modalYoutubeLink {
-  background: #393039 !important;
-  color: #fffaf5 !important;
-}
-#cinemaModal .cinema-panel .aspect-video {
-  background: #17151a;
-}
-@media (prefers-reduced-transparency: reduce) {
-  #cinemaModal { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  #cinemaModal .cinema-panel { -webkit-backdrop-filter: none; backdrop-filter: none; background: #f8f3ed !important; }
-}
 
 <!-- Ceremony-only passcode gate -->
 <div id="passcodeModal" class="ceremony-passcode-backdrop" role="dialog" aria-modal="true" aria-labelledby="passcodeTitle" aria-describedby="passcodeDescription" aria-hidden="true">
