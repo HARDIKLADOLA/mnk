@@ -2966,6 +2966,7 @@ items.length === 1
 const cardsHtml = items
 .map((video, idx) => {
 const isWatched = watchedIds.has(video.videoId);
+const isLocked = video.section === "ceremony" && !ceremonyUnlocked;
 const chapterNum = String(idx + 1).padStart(2, "0");
 
 return `
@@ -2999,14 +3000,14 @@ ${chapterNum}
 ${isWatched ? `
 <span class="absolute top-3 right-3 rounded-full border border-white/20 bg-black/45 px-2.5 py-0.5 text-[11px] font-medium text-white/90 backdrop-blur-md">Watched ✓</span>
 ` : ""}
-<!-- Center Play Orb (Shown only when unlocked so locked thumbnails stay clean) -->
+${isLocked ? `<div class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/45 text-white"><span class="text-2xl" aria-hidden="true">🔒</span><span class="rounded-full border border-white/30 bg-black/40 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider">Passcode required</span></div>` : `<!-- Play Orb -->
 <div class="absolute inset-0 flex items-center justify-center">
 <span class="flex h-12 w-12 items-center justify-center rounded-full border border-white/35 bg-black/40 text-white backdrop-blur-md transition-transform duration-300 group-hover:scale-110">
 <svg class="ml-0.5 h-5 w-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
 <path d="M8 5.14v14l11-7-11-7z" />
 </svg>
 </span>
-</div>
+</div>`}
 </div>
 
 <div class="flex flex-1 flex-col p-4 sm:p-5">
@@ -3486,6 +3487,7 @@ if (!cinemaModal.classList.contains("open")) cinemaReturnFocus = document.active
 if (index < 0 || index >= normalizedVideos.length) return;
 
 const video = normalizedVideos[index];
+if (video.section === "ceremony" && !ceremonyUnlocked) { openPasscodeModal(index); return; }
 
 currentModalIndex = index;
 const total = normalizedVideos.length;
