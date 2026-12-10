@@ -3077,6 +3077,27 @@ ${publicCardsHtml}
 </div>
 </div>
 
+<!-- Private family album: photos are rendered only after the passcode flow succeeds. -->
+<div class="mb-8 sm:mb-12 rounded-[22px] sm:rounded-[26px] border p-5 sm:p-7"
+     style="border-color:var(--border-hairline);background:var(--bg-card);">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="min-w-0">
+      <p class="text-[10px] font-semibold uppercase tracking-[.2em]" style="color:var(--accent-gold);">Private album</p>
+      <h3 class="mt-1 font-serif text-2xl sm:text-[28px] font-medium" style="color:var(--text-primary);">Family Engagement Photos</h3>
+      <p class="mt-1 text-sm leading-relaxed" style="color:var(--text-secondary);">
+        ${engagementUnlocked ? "The private family album is unlocked." : "This album is reserved for family. Enter the passcode to view its photographs."}
+      </p>
+    </div>
+    ${engagementUnlocked
+      ? `<span class="inline-flex min-h-[40px] items-center rounded-full border px-4 text-xs font-semibold" style="border-color:var(--border-strong);color:var(--accent-gold);">Unlocked ✓</span>
+         <button type="button" id="lockEngagementBtn" class="min-h-[40px] rounded-full border px-4 text-xs font-semibold" style="border-color:var(--border-strong);color:var(--text-secondary);">Lock album</button>`
+      : `<button type="button" id="unlockEngagementBtn" class="min-h-[44px] shrink-0 rounded-full px-5 py-3 text-sm font-semibold shadow-sm transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style="background:var(--btn-primary-bg);color:var(--btn-primary-text);">Unlock family photos</button>`
+    }
+  </div>
+  ${engagementUnlocked
+    ? `<div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">${privateCardsHtml}</div>`
+    : ""}
+</div>
 
 </section>
 
@@ -3247,6 +3268,7 @@ const modalPrevTitle = document.getElementById("modalPrevTitle");
 const modalNextTitle = document.getElementById("modalNextTitle");
 
 // Passcode Modal Elements
+let passcodeReturnFocus = null;
 const passcodeModal = document.getElementById("passcodeModal");
 const passcodePanel = document.getElementById("passcodePanel");
 const passcodeForm = document.getElementById("passcodeForm");
@@ -3338,6 +3360,7 @@ return asciiDigits.replace(/[\s/.\-\u200B-\u200D\uFEFF]/g, "").trim();
 }
 
 function openPasscodeModal(mode, targetIndex = -1) {
+passcodeReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 activePasscodeMode = mode;
 if (mode === "engagement") {
 pendingEngagementPhotoIndex = targetIndex;
@@ -3383,6 +3406,11 @@ pendingCeremonyIndex = -1;
 pendingEngagementPhotoIndex = -1;
 if (!cinemaModal.classList.contains("open") && !photoLightboxModal.classList.contains("open")) {
 document.body.style.overflow = "";
+}
+const returnTarget = passcodeReturnFocus;
+passcodeReturnFocus = null;
+if (returnTarget && returnTarget.isConnected && typeof returnTarget.focus === "function") {
+requestAnimationFrame(() => returnTarget.focus({ preventScroll: true }));
 }
 }
 
@@ -3572,6 +3600,15 @@ return;
 const unlockEngBtn = e.target.closest("#unlockEngagementBtn");
 if (unlockEngBtn) {
 openPasscodeModal("engagement", -1);
+return;
+}
+
+const lockEngBtn = e.target.closest("#lockEngagementBtn");
+if (lockEngBtn) {
+engagementUnlocked = false;
+if (photoLightboxModal.classList.contains("open") && lightboxAlbum === "private") closePhotoLightbox();
+renderEngagementGallery();
+showToast("Family album locked 🔒");
 return;
 }
 
